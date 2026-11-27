@@ -1,69 +1,75 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getStateByUf } from "@/lib/brazil";
 
-export async function GET(request: NextRequest) {
-  const rawCep = request.nextUrl.searchParams.get("cep") ?? "";
+export async function GET(req: NextRequest) {
+  const rawCep = req.nextUrl.searchParams.get("cep") ?? "";
   const cep = rawCep.replace(/\D/g, "");
 
   if (cep.length !== 8) {
     return NextResponse.json(
-      { error: "Digite um CEP válido com 8 números (exemplo: 01310100)." },
+      { error: "Digite um CEP válido com 8 números (exemplo: 04546-004)." },
       { status: 400 }
     );
   }
 
-  // Try BrasilAPI first (includes IBGE city & state codes)
-  try {
-    const res = await fetch(`https://brasilapi.com.br/api/cep/v2/${cep}`, {
-      headers: { Accept: "application/json", "User-Agent": "CidadaoClaro/1.0" },
-      signal: AbortSignal.timeout(7000),
-      next: { revalidate: 86400 },
-    });
-    if (res.ok) {
-      const data = await res.json();
-      if (data.city && data.state) {
-        return NextResponse.json({
-          cep,
-          city: data.city,
-          state: data.state,
-          neighborhood: data.neighborhood || "",
-          street: data.street || "",
-          ibgeCity: data.ibge?.city || "",
-          ibgeState: data.ibge?.state || "",
-          source: "BrasilAPI",
-        });
-      }
-    }
-  } catch {
-    // Fallback to ViaCEP below
-  }
-
+  // Try ViaCEP first (always includes exact 7-digit IBGE city code), fallback to BrasilAPI
   try {
     const res = await fetch(`https://viacep.com.br/ws/${cep}/json/`, {
       headers: { Accept: "application/json", "User-Agent": "CidadaoClaro/1.0" },
-      signal: AbortSignal.timeout(7000),
       next: { revalidate: 86400 },
+      signal: AbortSignal.timeout(8000),
     });
     if (res.ok) {
       const data = await res.json();
-      if (!data.erro && data.localidade && data.uf) {
+      if (!data.erro && data.ibge && data.uf && data.localidade) {
+        const stateInfo = getStateByUf(data.uf);
         return NextResponse.json({
           cep,
           city: data.localidade,
-          state: data.uf,
+          uf: data.uf.toUpperCase(),
+          stateName: stateInfo.name,
           neighborhood: data.bairro || "",
           street: data.logradouro || "",
-          ibgeCity: data.ibge || "",
-          ibgeState: data.ibge ? String(data.ibge).slice(0, 2) : "",
+          cityIbgeId: Number(data.ibge),
+          stateIbgeId: stateInfo.ibgeId,
           source: "ViaCEP",
         });
       }
     }
   } catch {
-    // Fall through
+    // fallback to BrasilAPI
+  }
+
+  try {
+    const res = await fetch(`https://brasilapi.com.br/api/cep/v2/${cep}`, {
+      headers: { Accept: "application/json", "User-Agent": "CidadaoClaro/1.0" },
+      next: { revalidate: 86400 },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (data.city && data.state) {
+        const stateInfo = getStateByUf(data.state);
+        const cityIbgeId = Number(data.ibge?.city) || stateInfo.capitalIbgeId;
+        return NextResponse.json({
+          cep,
+          city: data.city,
+          uf: data.state.toUpperCase(),
+          stateName: stateInfo.name,
+          neighborhood: data.neighborhood || "",
+          street: data.street || "",
+          cityIbgeId,
+          stateIbgeId: stateInfo.ibgeId,
+          source: "BrasilAPI",
+        });
+      }
+    }
+  } catch {
+    // handled below
   }
 
   return NextResponse.json(
-    { error: "Não encontramos esse CEP. Tente outro ou escolha sua cidade na lista." },
+    { error: "Não encontramos esse CEP. Confira os números ou escolha sua cidade na lista." },
     { status: 404 }
   );
 }

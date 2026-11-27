@@ -3,9 +3,9 @@
     "relation": ["delegate_permission/common.handle_all_urls"],
     "target": {
       "namespace": "android_app",
-      "package_name": "br.org.cidadaoclaro.app",
+      "package_name": "br.com.cidadaoclaro.app",
       "sha256_cert_fingerprints": [
-        "SUBSTITUA_PELA_CHAVE_SHA256_DO_GOOGLE_PLAY_CONSOLE"
+        "SUBSTITUA_PELA_FINGERPRINT_SHA256_DO_GOOGLE_PLAY_APP_SIGNING"
       ]
     }
   }

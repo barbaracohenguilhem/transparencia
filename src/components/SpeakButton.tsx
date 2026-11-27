@@ -1,50 +1,64 @@
 "use client";
 
-import React from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { Volume2, Square } from "lucide-react";
-import { useApp } from "./AppProvider";
+import { isSpeechSupported, speakText, stopSpeaking } from "@/lib/speech";
 
 interface SpeakButtonProps {
-  id: string;
   text: string;
   label?: string;
   compact?: boolean;
   className?: string;
 }
 
+const emptySubscribe = () => () => {};
+
 export function SpeakButton({
-  id,
   text,
   label = "Ouvir",
   compact = false,
   className = "",
 }: SpeakButtonProps) {
-  const { speakingId, speechSupported, speak } = useApp();
-  const isSpeaking = speakingId === id;
+  const supported = useSyncExternalStore(emptySubscribe, isSpeechSupported, () => false);
+  const [speaking, setSpeaking] = useState(false);
 
-  if (!speechSupported) return null;
+  useEffect(() => {
+    return () => {
+      if (speaking) stopSpeaking();
+    };
+  }, [speaking]);
+
+  if (!supported) return null;
+
+  const handleClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (speaking) {
+      stopSpeaking();
+      setSpeaking(false);
+    } else {
+      const ok = speakText(text, () => setSpeaking(false));
+      if (ok) setSpeaking(true);
+    }
+  };
 
   return (
     <button
       type="button"
-      onClick={(e) => {
-        e.stopPropagation();
-        speak(id, text);
-      }}
-      aria-label={isSpeaking ? "Parar leitura em voz alta" : `${label} em voz alta`}
-      aria-pressed={isSpeaking}
-      className={`inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-all focus-visible:outline-2 focus-visible:outline-offset-2 cursor-pointer ${
-        compact ? "px-3 py-1.5 text-xs min-h-[36px]" : "px-4 py-2 text-sm min-h-[44px]"
+      onClick={handleClick}
+      aria-pressed={speaking}
+      aria-label={speaking ? "Parar leitura em voz alta" : `${label} em voz alta`}
+      className={`inline-flex items-center justify-center gap-1.5 rounded-full font-extrabold transition cursor-pointer shrink-0 ${
+        compact ? "px-3 py-1.5 text-xs min-h-[36px]" : "px-4 py-2 text-xs sm:text-sm min-h-[42px]"
       } ${
-        isSpeaking
-          ? "bg-amber-600 text-white shadow-sm hover:bg-amber-700"
-          : "bg-[var(--accent-soft)] text-[var(--primary)] border border-[var(--primary-border)] hover:bg-[var(--primary)] hover:text-white"
+        speaking
+          ? "bg-[#B54708] text-white shadow-xs"
+          : "bg-[var(--emerald-soft)] text-[var(--emerald)] border border-[var(--border)] hover:bg-[var(--emerald)] hover:text-white"
       } ${className}`}
     >
-      {isSpeaking ? (
+      {speaking ? (
         <>
           <Square className="w-3.5 h-3.5 fill-current shrink-0" />
-          <span>Parar áudio</span>
+          <span>Parar</span>
         </>
       ) : (
         <>
