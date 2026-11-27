@@ -1,26 +1,99 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg: #f6f7f4;
+  --surface: #ffffff;
+  --surface-muted: #eef2ee;
+  --ink: #102018;
+  --ink-muted: #42564b;
+  --border: #d8e2dc;
+  --emerald: #0b6e4f;
+  --emerald-dark: #07533b;
+  --emerald-soft: #e6f4ee;
+  --gold: #c98a00;
+  --gold-soft: #fef6dc;
+  --cobalt: #155eef;
+  --cobalt-soft: #e9f0ff;
+  --terracotta: #b54708;
+  --terracotta-soft: #fef0e6;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Accessibility Font Scale */
+html[data-font="normal"] {
+  font-size: 16px;
+}
+html[data-font="large"] {
+  font-size: 18.5px;
+}
+html[data-font="xlarge"] {
+  font-size: 21px;
+}
+
+/* WCAG AAA High Contrast Mode */
+html[data-contrast="high"] {
+  --bg: #000000;
+  --surface: #0a0a0a;
+  --surface-muted: #161616;
+  --ink: #ffffff;
+  --ink-muted: #f4f4f5;
+  --border: #ffd60a;
+  --emerald: #ffd60a;
+  --emerald-dark: #ffea75;
+  --emerald-soft: #262000;
+  --gold: #ffd60a;
+  --gold-soft: #241f00;
+  --cobalt: #7cc4ff;
+  --cobalt-soft: #001f3f;
+  --terracotta: #ff9f43;
+  --terracotta-soft: #2e1500;
+}
+
+html[data-contrast="high"] .hc-invert-btn {
+  background-color: #ffd60a !important;
+  color: #000000 !important;
+  border-color: #ffd60a !important;
+}
+
+html[data-contrast="high"] .hc-card {
+  background-color: #0a0a0a !important;
+  color: #ffffff !important;
+  border-color: #ffd60a !important;
+  border-width: 2px !important;
+}
+
+html[data-contrast="high"] .hc-surface {
+  background-color: #141414 !important;
+  color: #ffffff !important;
+  border-color: #ffd60a !important;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  line-height: 1.55;
+  overflow-x: hidden;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Focus ring clear for keyboard & switch users */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
 }

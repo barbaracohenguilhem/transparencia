@@ -1,0 +1,20 @@
+[
+  {
+    "id": 1,
+    "orgao": "Secretaria de Saúde",
+    "descricao": "Aquisição de medicamentos",
+    "valor": 12500.75
+  },
+  {
+    "id": 2,
+    "orgao": "Secretaria de Educação",
+    "descricao": "Reforma de escola municipal",
+    "valor": 80000.00
+  },
+  {
+    "id": 3,
+    "orgao": "Secretaria de Obras",
+    "descricao": "Pavimentação de ruas do bairro X",
+    "valor": 56000.30
+  }
+]
